@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Café - Premium Coffee Experience</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700;900&family=Abril+Fatface&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --accent: #ff6b35;
+            --accent-dark: #e85d2d;
+            --gold: #ffd700;
+            --text-light: #ffffff;
+            --text-gray: #a0a0a0;
+            --card-bg: #1e1e1e;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-orange: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-light);
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease, background 0.15s ease;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .custom-cursor.active {
+            transform: translate(-50%, -50%) scale(1.5);
+            background: var(--accent);
+        }
+
+        /* Grain Texture Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            z-index: 1;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: grain 0.5s steps(10) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -10%); }
+            20% { transform: translate(-15%, 5%); }
+            30% { transform: translate(7%, -25%); }
+            40% { transform: translate(-5%, 25%); }
+            50% { transform: translate(-15%, 10%); }
+            60% { transform: translate(15%, 0%); }
+            70% { transform: translate(0%, 15%); }
+            80% { transform: translate(3%, 35%); }
+            90% { transform: translate(-10%, 10%); }
+        }
+
+        /* Scroll Progress Bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: var(--gradient-orange);
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px) saturate(180%);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .navbar.hidden {
+            transform: translateY(-100%);
+        }
+
+        .nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .logo::before {
+            content: '∞';
+            position: absolute;
+            left: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: 80px;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: float-gradient 20s ease-in-out infinite;
+        }
+
+        .gradient-1 {
+            width: 500px;
+            height: 500px;
+            background: #ff6b35;
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .gradient-2 {
+            width: 400px;
+            height: 400px;
+            background: #ffd700;
+            bottom: -10%;
+            right: -10%;
+            animation-delay: 7s;
+        }
+
+        .gradient-3 {
+            width: 600px;
+            height: 600px;
+            background: #764ba2;
+            top: 30%;
+            right: 10%;
+            animation-delay: 3s;
+        }
+
+        @keyframes float-gradient {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 30px) scale(0.9); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 2rem;
+            max-width: 1200px;
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(4rem, 10vw, 10rem);
+            line-height: 0.9;
+            margin-bottom: 2rem;
+            letter-spacing: 5px;
+            background: linear-gradient(to right, #ffffff, #ff6b35, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShine 5s ease-in-out infinite;
+            background-size: 200% auto;
+        }
+
+        @keyframes textShine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--text-gray);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1.2rem 3rem;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--gradient-orange);
+            color: white;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 6rem 2rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(255, 107, 53, 0.1);
+            border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .stats-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 107, 53, 0.05);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 107, 53, 0.1);
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
+        }
+
+        .stat-number {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 4rem;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* Menu Section */
+        .menu-section {
+            padding: 8rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(3rem, 6vw, 6rem);
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #ffffff, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            color: var(--text-gray);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+
+        /* Advanced Search & Filter */
+        .menu-controls {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 1rem 1.5rem 1rem 3.5rem;
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            color: var(--text-light);
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-gray);
+            font-size: 1.2rem;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 0.8rem 1.5rem;
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .chip:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Advanced Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            perspective: 1000px;
+        }
+
+        .menu-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-orange);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 30px 60px rgba(255, 107, 53, 0.3);
+            border-color: var(--accent);
+        }
+
+        .menu-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .menu-card-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card-image::after {
+            content: '☕';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            opacity: 0.3;
+        }
+
+        .menu-card-content {
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .menu-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 0.3rem;
+        }
+
+        .menu-card-price {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .menu-card-description {
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .menu-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .tag {
+            padding: 0.4rem 1rem;
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid var(--accent);
+        }
+
+        .add-btn {
+            flex: 1;
+            padding: 0.8rem 1.5rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+        }
+
+        .add-btn:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 107, 53, 0.1);
+            padding: 0.5rem;
+            border-radius: 5px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .quantity-display {
+            min-width: 40px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Advanced Cart with Storage */
+        .cart-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.5);
+            z-index: 999;
+            transition: all 0.3s ease;
+            animation: pulse-cart 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-cart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .cart-fab:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .cart-fab-icon {
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #000;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 2px solid var(--accent);
+        }
+
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            right: -500px;
+            width: 500px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            transition: right 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-panel.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 2rem;
+            border-bottom: 2px solid rgba(255, 107, 53, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+        }
+
+        .cart-header h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-cart:hover {
+            transform: rotate(90deg);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            border-color: var(--accent);
+            transform: translateX(-5px);
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-1);
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-price {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2rem;
+            font-family: 'Bebas Neue', cursive;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .remove-btn {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff4444;
+            border: 1px solid #ff4444;
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        .cart-summary {
+            padding: 2rem;
+            border-top: 2px solid rgba(255, 107, 53, 0.2);
+            background: var(--bg-primary);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .summary-row.total {
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255, 107, 53, 0.2);
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 2px;
+        }
+
+        .summary-row.total .amount {
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--gradient-orange);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.4);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+
+        .empty-cart-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Reservation Section */
+        .reservation-section {
+            padding: 8rem 2rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .reservation-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 4rem;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            color: var(--text-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            color: var(--text-light);
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--gradient-orange);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Loyalty Program */
+        .loyalty-section {
+            padding: 8rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .loyalty-card {
+            background: var(--card-bg);
+            padding: 4rem;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loyalty-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+            animation: rotate-gradient 10s linear infinite;
+        }
+
+        @keyframes rotate-gradient {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loyalty-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .loyalty-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 4rem;
+            letter-spacing: 5px;
+            margin-bottom: 2rem;
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .loyalty-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .loyalty-stat {
+            padding: 2rem;
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .loyalty-stat-value {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .loyalty-stat-label {
+            color: var(--text-gray);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 107, 53, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-orange);
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-primary);
+            padding: 6rem 2rem 2rem;
+            border-top: 1px solid rgba(255, 107, 53, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-section h3 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-gray);
+            text-decoration: none;
+            line-height: 2.2;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-btn {
+            aspect-ratio: 1;
+            background: rgba(255, 107, 53, 0.1);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .social-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(255, 107, 53, 0.1);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            z-index: 9999;
+            animation: slideInRight 0.4s ease, slideOutRight 0.4s ease 2.6s;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            min-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .notification-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .notification-message {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 107, 53, 0.3);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .nav-links {
+                display: none;
+            }
+
+            .cart-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 4rem;
+            }
+
+            .section-title {
+                font-size: 3rem;
+            }
+
+            .reservation-container {
+                padding: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Light Theme */
+        body.light-theme {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-light: #1a1a1a;
+            --text-gray: #666666;
+        }
+
+        body.light-theme .navbar {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        body.light-theme .menu-card,
+        body.light-theme .cart-item,
+        body.light-theme .cart-panel,
+        body.light-theme .reservation-container,
+        body.light-theme .loyalty-card {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="grain-overlay"></div>
+    <div class="custom-cursor"></div>
+    <div class="scroll-progress"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Enhanced Menu Data with more details
+        const fullMenuData = {
+            coffee: [
+                { id: 1, name: 'Espresso Infinito', price: 3.50, description: 'Rich double shot with notes of dark chocolate and caramel', tag: 'Popular', icon: '☕', rating: 4.8 },
+                { id: 2, name: 'Cappuccino Eterno', price: 4.75, description: 'Perfectly balanced with microfoam and a hint of vanilla', tag: 'Signature', icon: '☕', rating: 4.9 },
+                { id: 3, name: 'Cold Brew Cosmos', price: 5.25, description: '24-hour steeped with smooth, bold flavors', tag: 'New', icon: '🧊', rating: 4.7 },
+                { id: 4, name: 'Latte Lumière', price: 4.50, description: 'Silky espresso with steamed milk and latte art', tag: 'Classic', icon: '☕', rating: 4.6 },
+                { id: 5, name: 'Mocha Mystique', price: 5.50, description: 'Espresso with dark chocolate and whipped cream', tag: 'Indulgent', icon: '🍫', rating: 4.8 },
+                { id: 6, name: 'Flat White Infinite', price: 4.25, description: 'Ristretto shots with velvety microfoam', tag: 'Popular', icon: '☕', rating: 4.7 }
+            ],
+            pastries: [
+                { id: 7, name: 'Croissant Céleste', price: 4.00, description: 'Buttery, flaky layers with a golden crust', tag: 'Fresh Daily', icon: '🥐', rating: 4.9 },
+                { id: 8, name: 'Chocolate Éclair', price: 5.50, description: 'Light choux pastry with rich chocolate glaze', tag: 'Signature', icon: '🍰', rating: 4.8 },
+                { id: 9, name: 'Almond Tart', price: 6.00, description: 'Sweet almond cream in shortcrust pastry', tag: 'House Made', icon: '🥧', rating: 4.7 },
+                { id: 10, name: 'Cinnamon Roll', price: 4.75, description: 'Soft spiral with cream cheese frosting', tag: 'Popular', icon: '🍩', rating: 4.8 },
+                { id: 11, name: 'Blueberry Muffin', price: 3.75, description: 'Moist muffin bursting with fresh blueberries', tag: 'Healthy', icon: '🧁', rating: 4.6 },
+                { id: 12, name: 'Pain au Chocolat', price: 4.25, description: 'Flaky pastry with premium dark chocolate', tag: 'Classic', icon: '🥐', rating: 4.9 }
+            ],
+            beverages: [
+                { id: 13, name: 'Matcha Zen', price: 5.50, description: 'Ceremonial grade matcha with oat milk', tag: 'Wellness', icon: '🍵', rating: 4.7 },
+                { id: 14, name: 'Chai Infinity', price: 4.75, description: 'Spiced tea blend with steamed milk', tag: 'Warming', icon: '🫖', rating: 4.6 },
+                { id: 15, name: 'Golden Turmeric Latte', price: 5.25, description: 'Anti-inflammatory blend with honey', tag: 'Healthy', icon: '🥛', rating: 4.5 },
+                { id: 16, name: 'Iced Hibiscus Tea', price: 4.00, description: 'Refreshing floral tea with citrus notes', tag: 'Refreshing', icon: '🧃', rating: 4.6 },
+                { id: 17, name: 'Hot Chocolate Luxe', price: 5.50, description: 'Belgian chocolate with whipped cream', tag: 'Indulgent', icon: '🍫', rating: 4.8 },
+                { id: 18, name: 'Fresh Orange Juice', price: 4.50, description: 'Squeezed to order, pure and natural', tag: 'Fresh', icon: '🍊', rating: 4.7 }
+            ],
+            food: [
+                { id: 19, name: 'Avocado Toast Supreme', price: 9.50, description: 'Sourdough with avocado, poached egg, feta', tag: 'Brunch', icon: '🥑', rating: 4.8 },
+                { id: 20, name: 'Infinity Breakfast Bowl', price: 11.00, description: 'Granola, yogurt, seasonal fruits, honey', tag: 'Healthy', icon: '🥗', rating: 4.7 },
+                { id: 21, name: 'Smoked Salmon Bagel', price: 10.50, description: 'Everything bagel, cream cheese, capers, red onion', tag: 'Signature', icon: '🥯', rating: 4.9 },
+                { id: 22, name: 'Mediterranean Wrap', price: 9.00, description: 'Grilled vegetables, hummus, feta in whole wheat', tag: 'Vegetarian', icon: '🌯', rating: 4.6 },
+                { id: 23, name: 'Club Sandwich Deluxe', price: 11.50, description: 'Triple decker with turkey, bacon, avocado', tag: 'Hearty', icon: '🥪', rating: 4.8 },
+                { id: 24, name: 'Caesar Salad', price: 8.50, description: 'Crisp romaine, parmesan, house-made dressing', tag: 'Light', icon: '🥗', rating: 4.5 }
+            ]
+        };
+
+        // Custom Cursor Component
+        const CustomCursor = () => {
+            const cursorRef = useRef(null);
+
+            useEffect(() => {
+                const moveCursor = (e) => {
+                    if (cursorRef.current) {
+                        cursorRef.current.style.left = e.clientX + 'px';
+                        cursorRef.current.style.top = e.clientY + 'px';
+                    }
+                };
+
+                const handleMouseDown = () => {
+                    if (cursorRef.current) {
+                        cursorRef.current.classList.add('active');
+                    }
+                };
+
+                const handleMouseUp = () => {
+                    if (cursorRef.current) {
+                        cursorRef.current.classList.remove('active');
+                    }
+                };
+
+                window.addEventListener('mousemove', moveCursor);
+                window.addEventListener('mousedown', handleMouseDown);
+                window.addEventListener('mouseup', handleMouseUp);
+
+                return () => {
+                    window.removeEventListener('mousemove', moveCursor);
+                    window.removeEventListener('mousedown', handleMouseDown);
+                    window.removeEventListener('mouseup', handleMouseUp);
+                };
+            }, []);
+
+            return <div className="custom-cursor" ref={cursorRef}></div>;
+        };
+
+        // Scroll Progress Component
+        const ScrollProgress = () => {
+            const [scrollProgress, setScrollProgress] = useState(0);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+                    const progress = (window.scrollY / totalHeight) * 100;
+                    setScrollProgress(progress);
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return <div className="scroll-progress" style={{ width: `${scrollProgress}%` }}></div>;
+        };
+
+        // Notification Component
+        const Notification = ({ message, show }) => {
+            if (!show) return null;
+
+            return (
+                <div className="notification">
+                    <div className="notification-title">Added to Cart!</div>
+                    <div className="notification-message">{message}</div>
+                </div>
+            );
+        };
+
+        // Navigation Component
+        const Navigation = ({ onNavigate, cartCount, onCartToggle, theme, toggleTheme }) => {
+            const [isHidden, setIsHidden] = useState(false);
+            const lastScroll = useRef(0);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const currentScroll = window.scrollY;
+                    setIsHidden(currentScroll > lastScroll.current && currentScroll > 100);
+                    lastScroll.current = currentScroll;
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <nav className={`navbar ${isHidden ? 'hidden' : ''}`}>
+                    <div className="nav-container">
+                        <div className="logo" onClick={() => onNavigate('home')}>INFINITE CAFÉ</div>
+                        <ul className="nav-links">
+                            <li><a onClick={() => onNavigate('home')}>Home</a></li>
+                            <li><a onClick={() => onNavigate('menu')}>Menu</a></li>
+                            <li><a onClick={() => onNavigate('reservations')}>Reserve</a></li>
+                            <li><a onClick={() => onNavigate('loyalty')}>Rewards</a></li>
+                            <li>
+                                <button className="theme-toggle" onClick={toggleTheme}>
+                                    {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            );
+        };
+
+        // Hero Section
+        const Hero = ({ onNavigate }) => {
+            return (
+                <section className="hero">
+                    <div className="hero-bg">
+                        <div className="hero-gradient gradient-1"></div>
+                        <div className="hero-gradient gradient-2"></div>
+                        <div className="hero-gradient gradient-3"></div>
+                    </div>
+                    <div className="hero-content">
+                        <h1>INFINITE CAFÉ</h1>
+                        <p className="hero-subtitle">Where Every Moment is Crafted to Perfection</p>
+                        <div className="cta-group">
+                            <button className="btn btn-primary" onClick={() => onNavigate('menu')}>
+                                Explore Menu
+                            </button>
+                            <button className="btn btn-secondary" onClick={() => onNavigate('reservations')}>
+                                Reserve Table
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Stats Section
+        const Stats = () => {
+            const [counts, setCounts] = useState({ customers: 0, drinks: 0, rating: 0, locations: 0 });
+
+            useEffect(() => {
+                const targets = { customers: 50000, drinks: 100000, rating: 4.9, locations: 12 };
+                const duration = 2000;
+                const steps = 60;
+                const interval = duration / steps;
+
+                let step = 0;
+                const timer = setInterval(() => {
+                    step++;
+                    const progress = step / steps;
+                    setCounts({
+                        customers: Math.floor(targets.customers * progress),
+                        drinks: Math.floor(targets.drinks * progress),
+                        rating: (targets.rating * progress).toFixed(1),
+                        locations: Math.floor(targets.locations * progress)
+                    });
+
+                    if (step >= steps) clearInterval(timer);
+                }, interval);
+
+                return () => clearInterval(timer);
+            }, []);
+
+            return (
+                <section className="stats-section">
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <div className="stat-number">{counts.customers.toLocaleString()}+</div>
+                            <div className="stat-label">Happy Customers</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">{counts.drinks.toLocaleString()}+</div>
+                            <div className="stat-label">Drinks Served</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">{counts.rating}★</div>
+                            <div className="stat-label">Average Rating</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-number">{counts.locations}+</div>
+                            <div className="stat-label">Locations</div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Advanced Menu Component with Search & Filter
+        const Menu = ({ onAddToCart, showNotification }) => {
+            const [selectedCategory, setSelectedCategory] = useState('all');
+            const [searchQuery, setSearchQuery] = useState('');
+            const [cartQuantities, setCartQuantities] = useState({});
+
+            const allItems = Object.values(fullMenuData).flat();
+            
+            const filteredItems = allItems.filter(item => {
+                const matchesCategory = selectedCategory === 'all' || 
+                    Object.entries(fullMenuData).find(([cat, items]) => 
+                        cat === selectedCategory && items.includes(item)
+                    );
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    item.description.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            const handleAddToCart = (item) => {
+                const quantity = cartQuantities[item.id] || 1;
+                onAddToCart({ ...item, quantity });
+                showNotification(`${item.name} (x${quantity}) added to cart!`);
+                setCartQuantities({ ...cartQuantities, [item.id]: 1 });
+            };
+
+            const updateQuantity = (itemId, change) => {
+                const current = cartQuantities[itemId] || 1;
+                const newQuantity = Math.max(1, Math.min(10, current + change));
+                setCartQuantities({ ...cartQuantities, [itemId]: newQuantity });
+            };
+
+            return (
+                <section className="menu-section">
+                    <div className="section-header">
+                        <h2 className="section-title">OUR MENU</h2>
+                        <p className="section-subtitle">Discover Your Perfect Taste</p>
+                    </div>
+
+                    <div className="menu-controls">
+                        <div className="search-box">
+                            <span className="search-icon">🔍</span>
+                            <input 
+                                type="text" 
+                                placeholder="Search menu items..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+                        
+                        <div className="filter-chips">
+                            <button 
+                                className={`chip ${selectedCategory === 'all' ? 'active' : ''}`}
+                                onClick={() => setSelectedCategory('all')}
+                            >
+                                All Items
+                            </button>
+                            <button 
+                                className={`chip ${selectedCategory === 'coffee' ? 'active' : ''}`}
+                                onClick={() => setSelectedCategory('coffee')}
+                            >
+                                Coffee
+                            </button>
+                            <button 
+                                className={`chip ${selectedCategory === 'pastries' ? 'active' : ''}`}
+                                onClick={() => setSelectedCategory('pastries')}
+                            >
+                                Pastries
+                            </button>
+                            <button 
+                                className={`chip ${selectedCategory === 'beverages' ? 'active' : ''}`}
+                                onClick={() => setSelectedCategory('beverages')}
+                            >
+                                Beverages
+                            </button>
+                            <button 
+                                className={`chip ${selectedCategory === 'food' ? 'active' : ''}`}
+                                onClick={() => setSelectedCategory('food')}
+                            >
+                                Food
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="menu-grid">
+                        {filteredItems.map(item => {
+                            const quantity = cartQuantities[item.id] || 1;
+                            return (
+                                <div key={item.id} className="menu-card">
+                                    <div className="menu-card-image">
+                                        <div style={{ fontSize: '5rem', position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
+                                            {item.icon}
+                                        </div>
+                                    </div>
+                                    <div className="menu-card-content">
+                                        <div className="menu-card-header">
+                                            <div>
+                                                <h3>{item.name}</h3>
+                                                <div style={{ color: 'var(--gold)', fontSize: '0.9rem' }}>
+                                                    {'⭐'.repeat(Math.floor(item.rating))} {item.rating}
+                                                </div>
+                                            </div>
+                                            <div className="menu-card-price">${(item.price * quantity).toFixed(2)}</div>
+                                        </div>
+                                        <p className="menu-card-description">{item.description}</p>
+                                        <div className="menu-card-footer">
+                                            <span className="tag">{item.tag}</span>
+                                            <div className="quantity-controls">
+                                                <button 
+                                                    className="quantity-btn"
+                                                    onClick={() => updateQuantity(item.id, -1)}
+                                                >
+                                                    -
+                                                </button>
+                                                <span className="quantity-display">{quantity}</span>
+                                                <button 
+                                                    className="quantity-btn"
+                                                    onClick={() => updateQuantity(item.id, 1)}
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+                                            <button 
+                                                className="add-btn"
+                                                onClick={() => handleAddToCart(item)}
+                                            >
+                                                Add to Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+            );
+        };
+
+        // Advanced Cart with Persistent Storage
+        const Cart = ({ isOpen, onClose, items, onRemoveItem, onUpdateQuantity }) => {
+            const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.08;
+            const total = subtotal + tax;
+
+            const handleCheckout = () => {
+                if (items.length === 0) return;
+                alert(`Order Total: $${total.toFixed(2)}\n\nThank you for your order! We'll have it ready for you soon.`);
+                // Clear cart after checkout
+                items.forEach((_, index) => onRemoveItem(0));
+                onClose();
+            };
+
+            return (
+                <div className={`cart-panel ${isOpen ? 'open' : ''}`}>
+                    <div className="cart-header">
+                        <h2>YOUR CART</h2>
+                        <button className="close-cart" onClick={onClose}>×</button>
+                    </div>
+
+                    <div className="cart-items">
+                        {items.length === 0 ? (
+                            <div className="empty-cart">
+                                <div className="empty-cart-icon">🛒</div>
+                                <p>Your cart is empty</p>
+                                <p style={{ fontSize: '0.9rem', marginTop: '1rem' }}>Start adding delicious items!</p>
+                            </div>
+                        ) : (
+                            items.map((item, index) => (
+                                <div key={index} className="cart-item">
+                                    <div className="cart-item-image">
+                                        {item.icon || '☕'}
+                                    </div>
+                                    <div className="cart-item-details">
+                                        <div className="cart-item-name">{item.name}</div>
+                                        <div className="cart-item-price">
+                                            ${(item.price * item.quantity).toFixed(2)}
+                                            <span style={{ fontSize: '0.8rem', color: 'var(--text-gray)', marginLeft: '0.5rem' }}>
+                                                (${item.price} × {item.quantity})
+                                            </span>
+                                        </div>
+                                        <div className="quantity-controls" style={{ marginTop: '0.5rem' }}>
+                                            <button 
+                                                className="quantity-btn"
+                                                onClick={() => onUpdateQuantity(index, -1)}
+                                            >
+                                                -
+                                            </button>
+                                            <span className="quantity-display">{item.quantity}</span>
+                                            <button 
+                                                className="quantity-btn"
+                                                onClick={() => onUpdateQuantity(index, 1)}
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="cart-item-actions">
+                                        <button className="remove-btn" onClick={() => onRemoveItem(index)}>
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {items.length > 0 && (
+                        <div className="cart-summary">
+                            <div className="summary-row">
+                                <span>Subtotal:</span>
+                                <span>${subtotal.toFixed(2)}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Tax (8%):</span>
+                                <span>${tax.toFixed(2)}</span>
+                            </div>
+                            <div className="summary-row total">
+                                <span>Total:</span>
+                                <span className="amount">${total.toFixed(2)}</span>
+                            </div>
+                            <button 
+                                className="checkout-btn" 
+                                onClick={handleCheckout}
+                                disabled={items.length === 0}
+                            >
+                                Checkout Now
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Reservation Component
+        const Reservation = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                phone: '',
+                date: '',
+                time: '',
+                guests: '2',
+                notes: ''
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                alert(`Reservation Confirmed!\n\nName: ${formData.name}\nDate: ${formData.date}\nTime: ${formData.time}\nGuests: ${formData.guests}\n\nWe'll send a confirmation email to ${formData.email}`);
+                setFormData({ name: '', email: '', phone: '', date: '', time: '', guests: '2', notes: '' });
+            };
+
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            return (
+                <section className="reservation-section">
+                    <div className="section-header">
+                        <h2 className="section-title">RESERVE A TABLE</h2>
+                        <p className="section-subtitle">Book Your Perfect Moment</p>
+                    </div>
+
+                    <div className="reservation-container">
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-grid">
+                                <div className="form-group">
+                                    <label>Full Name *</label>
+                                    <input 
+                                        type="text" 
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="John Doe"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Email Address *</label>
+                                    <input 
+                                        type="email" 
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="john@example.com"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Phone Number *</label>
+                                    <input 
+                                        type="tel" 
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="+91 98765 43210"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Number of Guests *</label>
+                                    <select 
+                                        name="guests"
+                                        value={formData.guests}
+                                        onChange={handleChange}
+                                        required
+                                    >
+                                        {[...Array(12)].map((_, i) => (
+                                            <option key={i + 1} value={i + 1}>
+                                                {i + 1} {i === 0 ? 'Guest' : 'Guests'}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="form-group">
+                                    <label>Date *</label>
+                                    <input 
+                                        type="date" 
+                                        name="date"
+                                        value={formData.date}
+                                        onChange={handleChange}
+                                        required
+                                        min={new Date().toISOString().split('T')[0]}
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Time *</label>
+                                    <select 
+                                        name="time"
+                                        value={formData.time}
+                                        onChange={handleChange}
+                                        required
+                                    >
+                                        <option value="">Select time</option>
+                                        {['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'].map(time => (
+                                            <option key={time} value={time}>{time}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="form-group">
+                                <label>Special Requests</label>
+                                <textarea 
+                                    name="notes"
+                                    value={formData.notes}
+                                    onChange={handleChange}
+                                    placeholder="Any dietary restrictions, special occasions, or seating preferences..."
+                                ></textarea>
+                            </div>
+                            <button type="submit" className="submit-btn">
+                                Confirm Reservation
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            );
+        };
+
+        // Loyalty Program Component
+        const LoyaltyProgram = () => {
+            const [loyaltyData, setLoyaltyData] = useState({
+                points: 0,
+                visits: 0,
+                level: 'Bronze',
+                progress: 0
+            });
+
+            useEffect(() => {
+                // Simulate loading loyalty data from storage
+                const savedData = localStorage.getItem('infiniteCafeLoyalty');
+                if (savedData) {
+                    setLoyaltyData(JSON.parse(savedData));
+                } else {
+                    // Demo data
+                    const demoData = {
+                        points: 2450,
+                        visits: 47,
+                        level: 'Gold',
+                        progress: 65
+                    };
+                    setLoyaltyData(demoData);
+                    localStorage.setItem('infiniteCafeLoyalty', JSON.stringify(demoData));
+                }
+            }, []);
+
+            return (
+                <section className="loyalty-section">
+                    <div className="loyalty-card">
+                        <div className="loyalty-content">
+                            <div className="loyalty-title">REWARDS PROGRAM</div>
+                            <p style={{ color: 'var(--text-gray)', fontSize: '1.2rem', marginBottom: '3rem' }}>
+                                Earn points with every purchase and unlock exclusive rewards
+                            </p>
+
+                            <div className="loyalty-stats">
+                                <div className="loyalty-stat">
+                                    <div className="loyalty-stat-value">{loyaltyData.points}</div>
+                                    <div className="loyalty-stat-label">Total Points</div>
+                                </div>
+                                <div className="loyalty-stat">
+                                    <div className="loyalty-stat-value">{loyaltyData.visits}</div>
+                                    <div className="loyalty-stat-label">Visits</div>
+                                </div>
+                                <div className="loyalty-stat">
+                                    <div className="loyalty-stat-value">{loyaltyData.level}</div>
+                                    <div className="loyalty-stat-label">Member Level</div>
+                                </div>
+                            </div>
+
+                            <div style={{ marginTop: '3rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', color: 'var(--text-gray)' }}>
+                                    <span>Progress to Platinum</span>
+                                    <span>{loyaltyData.progress}%</span>
+                                </div>
+                                <div className="progress-bar">
+                                    <div className="progress-fill" style={{ width: `${loyaltyData.progress}%` }}></div>
+                                </div>
+                            </div>
+
+                            <button className="btn btn-primary" style={{ marginTop: '2rem' }}>
+                                View Rewards
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Footer Component
+        const Footer = () => {
+            return (
+                <footer className="footer">
+                    <div className="footer-content">
+                        <div className="footer-section">
+                            <h3>INFINITE CAFÉ</h3>
+                            <p>Crafting perfect moments, one cup at a time. Experience the infinite possibilities of exceptional coffee and cuisine.</p>
+                            <div className="social-grid">
+                                <div className="social-btn">📘</div>
+                                <div className="social-btn">📷</div>
+                                <div className="social-btn">🐦</div>
+                                <div className="social-btn">📍</div>
+                            </div>
+                        </div>
+
+                        <div className="footer-section">
+                            <h3>HOURS</h3>
+                            <p>Monday - Friday</p>
+                            <p>7:00 AM - 10:00 PM</p>
+                            <p style={{ marginTop: '1rem' }}>Saturday - Sunday</p>
+                            <p>8:00 AM - 11:00 PM</p>
+                        </div>
+
+                        <div className="footer-section">
+                            <h3>CONTACT</h3>
+                            <p>123 Brew Street</p>
+                            <p>Ahmedabad, Gujarat 380001</p>
+                            <p style={{ marginTop: '1rem' }}>+91 79 1234 5678</p>
+                            <p>hello@infinitecafe.com</p>
+                        </div>
+
+                        <div className="footer-section">
+                            <h3>QUICK LINKS</h3>
+                            <a href="#menu">Menu</a>
+                            <a href="#reservations">Reservations</a>
+                            <a href="#rewards">Rewards</a>
+                            <a href="#careers">Careers</a>
+                            <a href="#about">About Us</a>
+                        </div>
+                    </div>
+
+                    <div className="footer-bottom">
+                        <p>© 2026 Infinite Café. All rights reserved. Designed with ❤️ and ☕</p>
+                    </div>
+                </footer>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [cartItems, setCartItems] = useState([]);
+            const [cartOpen, setCartOpen] = useState(false);
+            const [theme, setTheme] = useState('dark');
+            const [notification, setNotification] = useState({ show: false, message: '' });
+
+            // Load cart from localStorage on mount
+            useEffect(() => {
+                const savedCart = localStorage.getItem('infiniteCafeCart');
+                if (savedCart) {
+                    setCartItems(JSON.parse(savedCart));
+                }
+
+                const savedTheme = localStorage.getItem('infiniteCafeTheme');
+                if (savedTheme) {
+                    setTheme(savedTheme);
+                    document.body.classList.toggle('light-theme', savedTheme === 'light');
+                }
+            }, []);
+
+            // Save cart to localStorage whenever it changes
+            useEffect(() => {
+                localStorage.setItem('infiniteCafeCart', JSON.stringify(cartItems));
+            }, [cartItems]);
+
+            const handleAddToCart = (item) => {
+                setCartItems([...cartItems, item]);
+            };
+
+            const handleRemoveItem = (index) => {
+                setCartItems(cartItems.filter((_, i) => i !== index));
+            };
+
+            const handleUpdateQuantity = (index, change) => {
+                const newItems = [...cartItems];
+                const newQuantity = Math.max(1, Math.min(10, newItems[index].quantity + change));
+                newItems[index] = { ...newItems[index], quantity: newQuantity };
+                setCartItems(newItems);
+            };
+
+            const toggleTheme = () => {
+                const newTheme = theme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+                document.body.classList.toggle('light-theme');
+                localStorage.setItem('infiniteCafeTheme', newTheme);
+            };
+
+            const showNotification = (message) => {
+                setNotification({ show: true, message });
+                setTimeout(() => setNotification({ show: false, message: '' }), 3000);
+            };
+
+            const renderPage = () => {
+                switch (currentPage) {
+                    case 'home':
+                        return (
+                            <>
+                                <Hero onNavigate={setCurrentPage} />
+                                <Stats />
+                            </>
+                        );
+                    case 'menu':
+                        return <Menu onAddToCart={handleAddToCart} showNotification={showNotification} />;
+                    case 'reservations':
+                        return <Reservation />;
+                    case 'loyalty':
+                        return <LoyaltyProgram />;
+                    default:
+                        return <Hero onNavigate={setCurrentPage} />;
+                }
+            };
+
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+            return (
+                <>
+                    <CustomCursor />
+                    <ScrollProgress />
+                    <Notification message={notification.message} show={notification.show} />
+                    <Navigation 
+                        onNavigate={setCurrentPage}
+                        cartCount={totalItems}
+                        onCartToggle={() => setCartOpen(!cartOpen)}
+                        theme={theme}
+                        toggleTheme={toggleTheme}
+                    />
+                    {renderPage()}
+                    
+                    <div className="cart-fab" onClick={() => setCartOpen(true)}>
+                        <span className="cart-fab-icon">
+                            🛒
+                            {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+                        </span>
+                    </div>
+
+                    <Cart 
+                        isOpen={cartOpen}
+                        onClose={() => setCartOpen(false)}
+                        items={cartItems}
+                        onRemoveItem={handleRemoveItem}
+                        onUpdateQuantity={handleUpdateQuantity}
+                    />
+                    <Footer />
+                </>
+            );
+        };
+
+        // Render
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

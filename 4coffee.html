@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafe Demo</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#6b3e26;
+    --dark:#111;
+    --light:#f5f5f5;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:var(--light);
+    color:#333;
+}
+
+header{
+    background:url('hero.jpg') center/cover no-repeat;
+    height:90vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:white;
+    position:relative;
+}
+
+header::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+}
+
+.hero-content h1{
+    font-size:3rem;
+    margin-bottom:15px;
+}
+
+.hero-content p{
+    font-size:1.2rem;
+    margin-bottom:20px;
+}
+
+.btn{
+    background:var(--primary);
+    padding:12px 25px;
+    color:white;
+    text-decoration:none;
+    border-radius:30px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn:hover{
+    opacity:0.8;
+}
+
+section{
+    padding:80px 10%;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:50px;
+}
+
+.section-title h2{
+    font-size:2.2rem;
+    color:var(--primary);
+}
+
+.about{
+    display:flex;
+    gap:40px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.about img{
+    width:100%;
+    max-width:450px;
+    border-radius:15px;
+}
+
+.menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+}
+
+.menu-item{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    transition:0.3s;
+}
+
+.menu-item:hover{
+    transform:translateY(-5px);
+}
+
+.gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.gallery img{
+    width:100%;
+    border-radius:15px;
+}
+
+.contact{
+    text-align:center;
+}
+
+footer{
+    background:var(--dark);
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+@media(max-width:768px){
+    .hero-content h1{
+        font-size:2rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="hero-content">
+        <h1>YOUR CAFE NAME</h1>
+        <p>Tagline goes here – Best coffee experience in your city</p>
+        <a href="#contact" class="btn">Visit Us</a>
+    </div>
+</header>
+
+<section>
+    <div class="section-title">
+        <h2>About Our Cafe</h2>
+    </div>
+    <div class="about">
+        <img src="https://source.unsplash.com/800x600/?cafe">
+        <p>
+            Write your cafe description here. Talk about ambiance, coffee quality,
+            customer experience, and what makes this cafe special.
+        </p>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <h2>Our Menu</h2>
+    </div>
+    <div class="menu-grid">
+        <div class="menu-item">Espresso – ₹100</div>
+        <div class="menu-item">Cappuccino – ₹150</div>
+        <div class="menu-item">Cold Coffee – ₹130</div>
+        <div class="menu-item">Sandwich – ₹180</div>
+        <div class="menu-item">Chocolate Shake – ₹160</div>
+    </div>
+</section>
+
+<section>
+    <div class="section-title">
+        <h2>Gallery</h2>
+    </div>
+    <div class="gallery">
+        <img src="gallery1.jpg">
+        <img src="gallery2.jpg">
+        <img src="gallery3.jpg">
+    </div>
+</section>
+
+<section id="contact">
+    <div class="section-title">
+        <h2>Contact Us</h2>
+    </div>
+    <div class="contact">
+        <p>📍 Cafe Address Here</p>
+        <p>📞 9876543210</p>
+        <br>
+        <a href="https://wa.me/919876543210" class="btn">Message on WhatsApp</a>
+    </div>
+</section>
+
+<footer>
+    © 2026 YOUR CAFE NAME | Demo Website
+</footer>
+
+</body>
+</html>
